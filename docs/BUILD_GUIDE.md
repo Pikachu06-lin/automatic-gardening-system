@@ -55,3 +55,45 @@ calibration routines" bullet refers to.
 3. Let it run unattended, checking `STATUS`/logs periodically for the first
    few days to confirm watering behavior matches expectations before fully
    trusting it.
+
+## Troubleshooting
+
+**Moisture readings jump around wildly or read 0%/100% constantly**
+- Check the sensor's analog signal wire isn't loose or shorted — a floating
+  analog input picks up noise.
+- Confirm the sensor is fully inserted to its marked depth; partial
+  insertion gives inconsistent capacitance readings.
+- Re-run calibration (`CAL`) — if dry/wet reference points were captured
+  sloppily (e.g., sensor not actually dry, or not actually submerged), every
+  reading afterward will be skewed.
+
+**A zone's pump won't turn on even though `STATUS` shows low moisture**
+- Check `MAX_PUMP_RUN_MS` didn't just trip — if the pump ran its full
+  allowed cycle recently, it won't restart until the next `CHECK_INTERVAL_MS`
+  window.
+- Verify the relay clicks audibly when the zone should activate — if it
+  clicks but the pump doesn't run, the fault is downstream (pump wiring,
+  pump power supply, or the pump itself), not the firmware.
+- Confirm the relay module's trigger polarity matches `RELAY_ON`/`RELAY_OFF`
+  in the code — a relay wired active-HIGH when the code assumes active-LOW
+  will behave exactly backwards (off when it should be on).
+
+**Arduino resets or browns out when a pump starts**
+- This is almost always the 12V pump surge dipping a shared power rail —
+  revisit `docs/WIRING.md`'s power distribution section and confirm the
+  Arduino's 5V rail is regulated separately from the pump switching path,
+  not sharing the same source without a dedicated regulator.
+- Add a bulk capacitor (e.g., 470–1000µF) across the 5V rail near the
+  Arduino if brownouts persist after separating the supplies.
+
+**EEPROM calibration doesn't persist across power cycles**
+- Confirm you sent `N` to actually save each zone during calibration —
+  `D`/`W` alone only capture readings into RAM, `N` is what commits them to
+  EEPROM via `saveCalibration()`.
+- EEPROM has a finite write-cycle lifespan (~100,000 writes per cell) — not
+  a practical concern for occasional recalibration, but avoid calling
+  `saveCalibration()` in a loop or automated routine.
+
+**Serial Monitor shows garbled text**
+- Confirm baud rate is set to 9600 in the Serial Monitor dropdown, matching
+  `Serial.begin(9600)` in the sketch.

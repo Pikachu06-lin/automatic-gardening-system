@@ -30,18 +30,27 @@ src/
   calibration.ino        serial-driven per-zone calibration routine
 docs/
   WIRING.md              full schematic, power distribution, BOM
-  BUILD_GUIDE.md         assembly, flashing, calibration, tuning, deployment steps
+  BUILD_GUIDE.md         assembly, flashing, calibration, tuning, deployment, troubleshooting
+  PARTS_LIST.md          shoppable parts list with real purchase links and pricing
+hardware/
+  enclosure.scad         parametric OpenSCAD enclosure (base + snap-fit lid)
+  enclosure_base.stl     pre-rendered, print-ready base tray
+  enclosure_lid.stl      pre-rendered, print-ready lid
+  README.md              CAD notes, re-rendering instructions, assembly
 ```
 
 ## Quick start
 
-1. Wire the hardware per `docs/WIRING.md`.
-2. Open `src/gardening_system.ino` in the Arduino IDE (it automatically
+1. Order parts from `docs/PARTS_LIST.md`.
+2. Wire the hardware per `docs/WIRING.md`.
+3. Print `hardware/enclosure_base.stl` and `hardware/enclosure_lid.stl` (or
+   adjust `hardware/enclosure.scad` first if your board footprints differ).
+4. Open `src/gardening_system.ino` in the Arduino IDE (it automatically
    includes `src/calibration.ino` as part of the same sketch).
-3. Flash, open Serial Monitor at 9600 baud, send `CAL` to calibrate each
+5. Flash, open Serial Monitor at 9600 baud, send `CAL` to calibrate each
    zone's sensor.
-4. See `docs/BUILD_GUIDE.md` for full step-by-step instructions and tuning
-   guidance.
+6. See `docs/BUILD_GUIDE.md` for full step-by-step instructions, tuning
+   guidance, and troubleshooting.
 
 ## Why this design
 
